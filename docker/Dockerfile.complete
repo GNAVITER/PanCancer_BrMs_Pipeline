@@ -1,0 +1,157 @@
+# 完整 PanCancer BrMs 分析管道 Docker 镜像
+# 包含所有 R, Python, 和 Nextflow 工具
+
+FROM ubuntu:22.04
+
+LABEL maintainer="PanCancer BrMs Pipeline"
+LABEL description="Complete single-cell analysis environment with R, Python, and Nextflow"
+
+# 避免交互式提示
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# 设置工作目录
+WORKDIR /analysis
+
+# ============================================
+# 安装系统依赖
+# ============================================
+RUN apt-get update && apt-get install -y \
+    # 基础工具
+    wget curl git vim nano \
+    build-essential gfortran \
+    # R 依赖
+    libxml2-dev libcurl4-openssl-dev libssl-dev \
+    libgit2-dev libhdf5-dev libfontconfig1-dev \
+    libharfbuzz-dev libfribidi-dev \
+    libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev \
+    # Python 依赖
+    python3 python3-pip python3-dev \
+    # Java (for Nextflow)
+    default-jre \
+    # 其他
+    graphviz pandoc \
+    && rm -rf /var/lib/apt/lists/*
+
+# ============================================
+# 安装 Conda/Mamba
+# ============================================
+RUN wget https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-aarch64.sh -O miniforge.sh && \
+    bash miniforge.sh -b -p /opt/miniforge && \
+    rm miniforge.sh && \
+    /opt/miniforge/bin/conda init bash
+
+ENV PATH="/opt/miniforge/bin:${PATH}"
+
+# ============================================
+# 创建 R 环境
+# ============================================
+RUN mamba create -n r_env -c conda-forge -c bioconda -y \
+    r-base=4.3.3 \
+    r-devtools \
+    r-remotes \
+    r-seurat \
+    r-ggplot2 \
+    r-dplyr \
+    r-tidyr \
+    r-matrix \
+    bioconductor-biobase \
+    bioconductor-biocgenerics \
+    bioconductor-complexheatmap \
+    bioconductor-limma
+
+# 在 R 环境中安装额外的包
+RUN /opt/miniforge/bin/conda run -n r_env Rscript -e "\
+    options(repos = c(CRAN = 'https://cloud.r-project.org')); \
+    options(timeout = 1200); \
+    # Bioconductor 包
+    BiocManager::install(c('BiocParallel', 'BiocNeighbors', 'DESeq2', 'edgeR', 'infercnv'), ask = FALSE); \
+    # CRAN 包
+    install.packages(c('NMF', 'circlize', 'ggalluvial', 'ggpubr', 'cowplot', 'patchwork', 'expm', 'hdf5r')); \
+    # GitHub 包 - CCC
+    devtools::install_github('jinworks/CellChat', upgrade = 'never'); \
+    devtools::install_github('saezlab/liana', upgrade = 'never'); \
+    devtools::install_github('saeyslab/nichenetr', upgrade = 'never'); \
+    # GitHub 包 - TF/GRN
+    devtools::install_github('saezlab/dorothea', upgrade = 'never'); \
+    devtools::install_github('saezlab/decoupler', upgrade = 'never'); \
+    # GitHub 包 - 互操作
+    remotes::install_github('mojaveazure/seurat-disk', upgrade = 'never'); \
+    cat('✅ R 环境配置完成\n'); \
+"
+
+# ============================================
+# 创建 Python 环境
+# ============================================
+RUN mamba create -n python_env -c conda-forge -c bioconda -y \
+    python=3.10 \
+    pip \
+    scanpy \
+    anndata \
+    numpy \
+    pandas \
+    scipy \
+    matplotlib \
+    seaborn
+
+# 在 Python 环境中安装额外的包
+RUN /opt/miniforge/bin/conda run -n python_env pip install --no-cache-dir \
+    scvi-tools \
+    cellphonedb \
+    liana \
+    pyscenic \
+    anndata2ri \
+    rpy2 \
+    palantir \
+    jupyterlab \
+    ipykernel
+
+# ============================================
+# 安装 Nextflow
+# ============================================
+RUN curl -s https://get.nextflow.io | bash && \
+    mv nextflow /usr/local/bin/ && \
+    chmod +x /usr/local/bin/nextflow
+
+# ============================================
+# 配置环境变量
+# ============================================
+ENV R_HOME=/opt/miniforge/envs/r_env/lib/R
+ENV PYTHONPATH=/opt/miniforge/envs/python_env/lib/python3.10/site-packages
+
+# 创建激活脚本
+RUN echo '#!/bin/bash' > /usr/local/bin/activate-r && \
+    echo 'source /opt/miniforge/bin/activate r_env' >> /usr/local/bin/activate-r && \
+    echo 'exec "$@"' >> /usr/local/bin/activate-r && \
+    chmod +x /usr/local/bin/activate-r
+
+RUN echo '#!/bin/bash' > /usr/local/bin/activate-python && \
+    echo 'source /opt/miniforge/bin/activate python_env' >> /usr/local/bin/activate-python && \
+    echo 'exec "$@"' >> /usr/local/bin/activate-python && \
+    chmod +x /usr/local/bin/activate-python
+
+# ============================================
+# 验证安装
+# ============================================
+RUN /opt/miniforge/bin/conda run -n r_env R -e "cat('R 环境测试:\n'); library(Seurat); library(CellChat); cat('✅ 成功\n')"
+RUN /opt/miniforge/bin/conda run -n python_env python -c "print('Python 环境测试:'); import scanpy; import scvi; print('✅ 成功')"
+RUN nextflow -version
+
+# ============================================
+# 创建便捷脚本
+# ============================================
+RUN echo '#!/bin/bash\nsource /opt/miniforge/bin/activate r_env\nR "$@"' > /usr/local/bin/run-r && \
+    chmod +x /usr/local/bin/run-r
+
+RUN echo '#!/bin/bash\nsource /opt/miniforge/bin/activate python_env\npython "$@"' > /usr/local/bin/run-python && \
+    chmod +x /usr/local/bin/run-python
+
+# ============================================
+# 设置入口点
+# ============================================
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+CMD ["bash"]
+

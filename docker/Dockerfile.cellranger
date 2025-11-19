@@ -1,0 +1,119 @@
+# Dockerfile for CellRanger on Apple Silicon (M4 Pro)
+# Platform: linux/amd64 (via Rosetta 2 + Docker emulation)
+# Performance: ~60-70% of native x86_64
+
+FROM --platform=linux/amd64 ubuntu:22.04
+
+LABEL maintainer="PanCancer BrMs Pipeline"
+LABEL description="CellRanger 8.0.0 for processing 10x Genomics scRNA-seq data"
+LABEL platform="linux/amd64 (for Apple Silicon via emulation)"
+
+# Prevent interactive prompts during installation
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    wget \
+    curl \
+    tar \
+    gzip \
+    bzip2 \
+    unzip \
+    build-essential \
+    git \
+    libhdf5-dev \
+    libssl-dev \
+    libcurl4-openssl-dev \
+    libxml2-dev \
+    zlib1g-dev \
+    libbz2-dev \
+    liblzma-dev \
+    libncurses5-dev \
+    libncursesw5-dev \
+    python3 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create working directories
+WORKDIR /opt
+
+# Download and install CellRanger
+# Note: This is a large download (~2GB)
+RUN echo "Downloading CellRanger 8.0.0..." && \
+    wget -q --show-progress \
+    -O cellranger-8.0.0.tar.gz \
+    "https://cf.10xgenomics.com/releases/cell-exp/cellranger-8.0.0.tar.gz" && \
+    echo "Extracting CellRanger..." && \
+    tar -xzf cellranger-8.0.0.tar.gz && \
+    rm cellranger-8.0.0.tar.gz && \
+    echo "CellRanger installation complete"
+
+# Add CellRanger to PATH
+ENV PATH="/opt/cellranger-8.0.0:${PATH}"
+
+# Optional: Download human reference genome (hg38)
+# Uncomment the following lines if you want to include the reference genome in the image
+# WARNING: This will add ~30GB to the image size and take 1-2 hours to download
+
+# RUN echo "Downloading GRCh38 reference genome..." && \
+#     wget -q --show-progress \
+#     -O refdata-gex-GRCh38-2020-A.tar.gz \
+#     "https://cf.10xgenomics.com/supp/cell-exp/refdata-gex-GRCh38-2020-A.tar.gz" && \
+#     echo "Extracting reference genome..." && \
+#     tar -xzf refdata-gex-GRCh38-2020-A.tar.gz && \
+#     rm refdata-gex-GRCh38-2020-A.tar.gz && \
+#     echo "Reference genome installation complete"
+
+# ENV CELLRANGER_REFERENCE="/opt/refdata-gex-GRCh38-2020-A"
+
+# Create data directory
+WORKDIR /data
+
+# Verify installation
+RUN cellranger --version && \
+    echo "CellRanger is ready to use!"
+
+# Default command
+CMD ["/bin/bash"]
+
+# Usage examples:
+# ===============
+#
+# 1. Build the image (from project root):
+#    docker build --platform linux/amd64 \
+#      -t pancancer/cellranger:8.0.0 \
+#      -f docker/Dockerfile.cellranger .
+#
+# 2. Run CellRanger count:
+#    docker run --rm --platform linux/amd64 \
+#      -v /path/to/fastqs:/fastqs \
+#      -v /path/to/output:/output \
+#      -v /path/to/reference:/reference \
+#      --memory=20g \
+#      --cpus=8 \
+#      pancancer/cellranger:8.0.0 \
+#      cellranger count \
+#        --id=sample01 \
+#        --fastqs=/fastqs \
+#        --transcriptome=/reference/refdata-gex-GRCh38-2020-A \
+#        --localcores=8 \
+#        --localmem=20
+#
+# 3. Interactive shell:
+#    docker run -it --rm --platform linux/amd64 \
+#      -v /path/to/data:/data \
+#      pancancer/cellranger:8.0.0 \
+#      /bin/bash
+#
+# Performance notes for Mac Mini M4 Pro (24GB RAM):
+# ==================================================
+# - Expected build time: 30-60 minutes (without reference genome)
+# - Expected build time: 2-3 hours (with reference genome)
+# - Runtime performance: 60-70% of native x86_64 Linux
+# - Recommended memory allocation: 20GB (leave 4GB for system)
+# - Recommended CPU allocation: 8 cores
+# - Small dataset (3-5K cells): 10-14 hours
+# - Medium dataset (5-10K cells): 14-20 hours (may use swap)
+# - Large dataset (>10K cells): Not recommended (insufficient memory)
+

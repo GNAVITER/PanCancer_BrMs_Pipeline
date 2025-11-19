@@ -1,0 +1,22 @@
+cluster,celltype_major,cells,frac,label
+0,T-cells,1065,1,C0 · T-cells
+1,T-cells,1032,1,C1 · T-cells
+2,Cancer Epithelial,714,0.9986013986013986,C2 · Cancer Epithelial
+3,T-cells,609,0.9983606557377049,C3 · T-cells
+4,CAFs,560,0.9946714031971581,C4 · CAFs
+5,T-cells,548,0.9981785063752276,C5 · T-cells
+6,Myeloid,507,1,C6 · Myeloid
+7,T-cells,427,1,C7 · T-cells
+8,Normal Epithelial,422,1,C8 · Normal Epithelial
+9,B-cells,359,0.9917127071823204,C9 · B-cells
+10,T-cells,261,0.9923954372623575,C10 · T-cells
+11,Endothelial,199,0.9900497512437811,C11 · Endothelial
+12,Normal Epithelial,160,1,C12 · Normal Epithelial
+13,Normal Epithelial,117,1,C13 · Normal Epithelial
+14,Cancer Epithelial,85,0.8947368421052632,C14 · Cancer Epithelial
+15,T-cells,88,1,C15 · T-cells
+16,PVL,80,1,C16 · PVL
+17,T-cells,67,1,C17 · T-cells
+18,Myeloid,66,1,C18 · Myeloid
+19,Myeloid,59,1,C19 · Myeloid
+20,Plasmablasts,36,1,C20 · Plasmablasts

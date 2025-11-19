@@ -1,0 +1,3 @@
+sample_id,cancer_type,tissue,data_type,matrix_dir,metadata_file
+CID44971,TNBC,BrainMetastasis,10x_mtx,/Users/khugjil-devstation/Downloads/google-chrome/CID44971,/Users/khugjil-devstation/Downloads/google-chrome/CID44971/metadata.csv
+

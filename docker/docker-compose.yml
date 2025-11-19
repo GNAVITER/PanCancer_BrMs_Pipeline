@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # 主分析服务
+  pancancer:
+    build:
+      context: .
+      dockerfile: Dockerfile.complete
+    image: pancancer-complete:latest
+    container_name: pancancer-analysis
+    volumes:
+      # 项目目录
+      - ./:/analysis
+      # 测试数据
+      - /Users/khugjil-devstation/Downloads/google-chrome/CID44971:/data/CID44971
+      # 结果持久化
+      - ./results:/analysis/results
+    working_dir: /analysis
+    stdin_open: true
+    tty: true
+    environment:
+      - TZ=Asia/Shanghai
+    # 可选：暴露端口用于 RStudio/Jupyter
+    # ports:
+    #   - "8787:8787"  # RStudio Server
+    #   - "8888:8888"  # Jupyter Lab
+
+  # CellChat 专用服务（轻量级）
+  cellchat:
+    build:
+      context: .
+      dockerfile: Dockerfile.cellchat
+    image: pancancer-cellchat:latest
+    container_name: pancancer-cellchat
+    volumes:
+      - ./:/analysis
+      - /Users/khugjil-devstation/Downloads/google-chrome/CID44971:/data
+    working_dir: /analysis
+    stdin_open: true
+    tty: true
+

@@ -1,0 +1,34 @@
+{
+  "version": "0.1",
+  "tasks": [
+    {
+      "label": "Manuscript: Build PDF (EHP)",
+      "command": "make -C paper_project JOURNAL=EHP pdf"
+    },
+    {
+      "label": "Manuscript: Build DOCX (EHP)",
+      "command": "make -C paper_project JOURNAL=EHP docx"
+    },
+    {
+      "label": "Manuscript: Build HTML (EHP)",
+      "command": "make -C paper_project JOURNAL=EHP html"
+    },
+    {
+      "label": "Manuscript: Build PDF (JESEE)",
+      "command": "make -C paper_project JOURNAL=JESEE pdf"
+    },
+    {
+      "label": "Manuscript: Watch PDF (JESEE, real-time)",
+      "command": "make -C paper_project JOURNAL=JESEE watch"
+    },
+    {
+      "label": "Manuscript: Overleaf ZIP",
+      "command": "make -C paper_project overleaf"
+    },
+    {
+      "label": "Manuscript: Update CSL (switch journal)",
+      "command": "make -C paper_project update-csl"
+    }
+  ]
+}
+

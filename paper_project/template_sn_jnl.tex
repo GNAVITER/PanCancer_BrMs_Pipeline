@@ -1,0 +1,47 @@
+% Pandoc template targeting Springer Nature sn-jnl class
+\documentclass[sn-basic]{sn-jnl}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+% Pandoc sometimes emits column specs using \real{...}; define as passthrough
+\providecommand{\real}[1]{#1}
+
+% Title/author/date from Pandoc
+$if(title)$\title{$title$}$endif$
+$if(author)$\author{$for(author)$$author$$sep$ \\ $endfor$}$endif$
+$if(date)$\date{$date$}$else$\date{\today}$endif$
+
+\begin{document}
+\maketitle
+
+$if(abstract)$
+\begin{abstract}
+$abstract$
+\end{abstract}
+$endif$
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$body$
+
+$if(bibliography)$
+% Springer Nature class with natbib expects BibTeX
+\bibliographystyle{sn-basic}
+\bibliography{$for(bibliography)$$bibliography$$sep$,$endfor$}
+$endif$
+
+$for(include-after)$
+$include-after$
+$endfor$
+
+\end{document}
+

@@ -1,0 +1,77 @@
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+*.log
+
+# Results
+results/
+
+# Logs
+logs/
+omnipathr-log/
+*.log
+
+# Conda environments
+.conda/
+envs/
+
+# R
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+Rplots.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+*.egg-info/
+
+# Data (exclude large files)
+*.h5ad
+*.rds
+*.RDS
+*.loom
+
+# Large database files
+data/pyscenic_databases/
+*.feather
+*.tbl
+
+# Temporary result files in root
+CID44971_*
+*_copykat_*
+*_results.txt
+*_prediction.txt
+*_heatmap.*
+
+# Input data directories (may contain large files)
+numbat_input/
+references/numbat/*.rds
+
+# Docker build logs
+docker/build.log
+
+# Paper project - exclude large build outputs but keep source
+paper_project/99_build/
+paper_project/03_figures/*.png
+paper_project/03_figures/*.pdf
+# Keep paper_project source files (manuscript.md, references.bib, etc.)
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Word documents (usually large and binary)
+*.docx
+

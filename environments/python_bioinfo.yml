@@ -1,0 +1,63 @@
+name: pancancer_python
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  # Python base
+  - python>=3.10,<3.11
+  
+  # Core single-cell packages
+  - scanpy
+  - anndata
+  - scvi-tools
+  
+  # RNA velocity & trajectory (pseudotime alternative)
+  - cellrank
+  - palantir  # Pseudotime analysis (replaces scVelo)
+  
+  # GRN inference
+  - pyscenic
+  - arboreto  # GRNBoost2 backend
+  
+  # Cell communication (LIANA Python interface)
+  - liana-py
+  
+  # Scientific computing
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  
+  # Visualization
+  - matplotlib
+  - seaborn
+  - plotly
+  
+  # GPU support (optional, for Mac M4)
+  - jax  # Apple Silicon optimized
+  
+  # Format conversion
+  - anndata2ri
+  - rpy2  # R interop
+  
+  # Utilities
+  - tqdm
+  - notebook
+  - jupyterlab
+  
+  # Data I/O
+  - h5py
+  - pytables
+  - openpyxl
+  - loompy
+  
+  # Additional analysis tools
+  - adjusttext  # For plot labels
+  
+  # Install via pip (latest versions)
+  - pip
+  - pip:
+    - scib  # Benchmarking integration
+    - session-info  # For reproducibility tracking
+

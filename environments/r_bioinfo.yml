@@ -1,0 +1,57 @@
+name: pancancer_r
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  # R base
+  - r-base>=4.3
+  
+  # Core Seurat ecosystem (includes 10x Genomics data support via Read10X)
+  - r-seurat>=5.0
+  - r-seuratobject
+  
+  # NOTE: Advanced 10x packages (DropletUtils, scater, scran, batchelor)
+  # require R 4.4+ or have compiler issues on macOS 26 / Clang 21.1.0
+  # These are installed separately via setup_environments.sh if needed
+  # Current Seurat installation is sufficient for standard 10x data processing
+  
+  # Data manipulation & visualization
+  - r-tidyverse
+  - r-dplyr
+  - r-ggplot2
+  - r-patchwork
+  - r-cowplot
+  - r-pheatmap
+  - r-rcolorbrewer
+  - r-viridis
+  
+  # Format conversion
+  - r-matrix
+  - r-hdf5r
+  
+  # Utilities
+  - r-devtools
+  - r-remotes
+  - r-reticulate
+  
+  # System dependencies
+  - libxml2
+  - libpng
+  - cairo
+  - harfbuzz
+  - fribidi
+  
+  # R packages that need compilation
+  - r-igraph
+  - r-leiden
+  
+  # Python (for anndata2ri)
+  - python>=3.10,<3.11
+  - pip
+  
+  # Install via pip (R-Python bridge)
+  - pip:
+    - anndata2ri
+    - rpy2
+

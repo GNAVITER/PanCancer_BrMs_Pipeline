@@ -1,0 +1,282 @@
+# 完整 R 包环境 - 包含所有编译器问题包的解决方案
+# 基于 Rocker R 4.3.3（稳定版本，编译器兼容性好）
+
+FROM rocker/r-ver:4.3.3
+
+LABEL maintainer="PanCancer BrMs Pipeline"
+LABEL description="Complete R environment with all bioinformatics packages including compiler-problematic ones"
+
+# 设置环境变量
+ENV DEBIAN_FRONTEND=noninteractive
+ENV R_BIOC_VERSION=3.18
+
+# 安装系统依赖
+RUN apt-get update && apt-get install -y \
+    # 基础编译工具
+    build-essential \
+    gfortran \
+    cmake \
+    # 库依赖
+    libxml2-dev \
+    libcurl4-openssl-dev \
+    libssl-dev \
+    libgit2-dev \
+    libhdf5-dev \
+    libfontconfig1-dev \
+    libharfbuzz-dev \
+    libfribidi-dev \
+    libfreetype6-dev \
+    libpng-dev \
+    libtiff5-dev \
+    libjpeg-dev \
+    libgsl-dev \
+    libgmp-dev \
+    libglpk-dev \
+    libv8-dev \
+    libudunits2-dev \
+    libgdal-dev \
+    libproj-dev \
+    libsqlite3-dev \
+    libboost-all-dev \
+    # Cairo 图形支持
+    libcairo2-dev \
+    libxt-dev \
+    # JAGS (for InferCNV)
+    jags \
+    # scDblFinder 依赖
+    libbz2-dev \
+    liblzma-dev \
+    zlib1g-dev \
+    # 其他工具
+    git \
+    wget \
+    unzip \
+    libz-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# 设置 CRAN 镜像
+RUN echo 'options(repos = c(CRAN = "https://cloud.r-project.org"))' >> /usr/local/lib/R/etc/Rprofile.site
+
+# 安装 BiocManager 和 devtools
+RUN R -e "install.packages(c('BiocManager', 'devtools', 'remotes'), dependencies=TRUE)" && \
+    R -e "BiocManager::install(version='3.18', ask=FALSE)"
+
+# ============================================================================
+# 第一步：安装基础 Bioconductor 包（包括编译器问题包）
+# ============================================================================
+RUN echo "Installing Bioconductor core packages..." && \
+    R -e "BiocManager::install(c(\
+        'BiocGenerics', \
+        'Biobase', \
+        'BiocParallel', \
+        'BiocNeighbors', \
+        'BiocSingular', \
+        'BiocStyle', \
+        'S4Vectors', \
+        'IRanges', \
+        'GenomeInfoDb', \
+        'GenomicRanges', \
+        'SummarizedExperiment', \
+        'SingleCellExperiment', \
+        'DelayedArray', \
+        'DelayedMatrixStats' \
+    ), ask=FALSE, update=FALSE)"
+
+# ============================================================================
+# 第二步：安装图形和可视化包
+# ============================================================================
+RUN echo "Installing graphics packages..." && \
+    R -e "BiocManager::install(c(\
+        'ComplexHeatmap', \
+        'ggtree' \
+    ), ask=FALSE, update=FALSE)" && \
+    R -e "install.packages(c(\
+        'ggplot2', 'cowplot', 'patchwork', 'ggrepel', \
+        'RColorBrewer', 'viridis', 'scales', \
+        'Cairo', 'ggrastr', 'circlize', 'ggalluvial' \
+    ), dependencies=TRUE)"
+
+# ============================================================================
+# 第三步：安装数据处理和统计包
+# ============================================================================
+RUN echo "Installing data manipulation packages..." && \
+    R -e "install.packages(c(\
+        'dplyr', 'tidyr', 'tibble', 'tidyverse', \
+        'Matrix', 'matrixStats', 'data.table', \
+        'reshape2', 'stringr', 'glue' \
+    ), dependencies=TRUE)"
+
+# ============================================================================
+# 第四步：安装 Seurat 生态系统
+# ============================================================================
+RUN echo "Installing Seurat ecosystem..." && \
+    R -e "install.packages(c(\
+        'Seurat', 'SeuratObject', \
+        'SeuratDisk', \
+        'Signac' \
+    ), dependencies=TRUE)"
+
+# ============================================================================
+# 第五步：安装差异表达分析包（包括编译器问题包）
+# ============================================================================
+RUN echo "Installing differential expression packages..." && \
+    R -e "BiocManager::install(c(\
+        'limma', \
+        'edgeR', \
+        'DESeq2', \
+        'fgsea' \
+    ), ask=FALSE, update=FALSE)"
+
+# ============================================================================
+# 第六步：安装单细胞分析包（包括编译器问题包）
+# ============================================================================
+RUN echo "Installing single-cell analysis packages..." && \
+    R -e "BiocManager::install(c(\
+        'scater', \
+        'scran', \
+        'scuttle', \
+        'batchelor', \
+        'DropletUtils', \
+        'bluster', \
+        'GSVA', \
+        'destiny' \
+    ), ask=FALSE, update=FALSE)"
+
+# ============================================================================
+# 第七步：安装细胞通讯和网络分析包
+# ============================================================================
+RUN echo "Installing cell communication packages..." && \
+    R -e "BiocManager::install(c(\
+        'graph', \
+        'Rgraphviz' \
+    ), ask=FALSE, update=FALSE)" && \
+    R -e "install.packages(c(\
+        'igraph', \
+        'tidygraph', \
+        'ggraph' \
+    ), dependencies=TRUE)"
+
+# 安装 CellChat
+RUN echo "Installing CellChat..." && \
+    R -e "devtools::install_github('jinworks/CellChat', upgrade='never')"
+
+# 安装 LIANA (R版本)
+RUN echo "Installing LIANA..." && \
+    R -e "devtools::install_github('saezlab/liana', upgrade='never')"
+
+# 安装 NicheNet
+RUN echo "Installing NicheNet..." && \
+    R -e "devtools::install_github('saeyslab/nichenetr', upgrade='never')"
+
+# ============================================================================
+# 第八步：安装转录因子和调控网络分析包
+# ============================================================================
+RUN echo "Installing TF and regulatory network packages..." && \
+    R -e "BiocManager::install(c(\
+        'dorothea', \
+        'decoupleR' \
+    ), ask=FALSE, update=FALSE)"
+
+# ============================================================================
+# 第九步：安装 CNV 分析包
+# ============================================================================
+RUN echo "Installing CNV analysis packages..." && \
+    R -e "install.packages('rjags', dependencies=TRUE)" && \
+    R -e "BiocManager::install('infercnv', ask=FALSE, update=FALSE)"
+
+# ============================================================================
+# 第十步：安装新增的工具包
+# ============================================================================
+RUN echo "Installing additional tools..." && \
+    R -e "install.packages(c(\
+        'enrichR', \
+        'NMF', \
+        'RcppML', \
+        'harmony' \
+    ), dependencies=TRUE)" && \
+    R -e "devtools::install_github('chris-mcginnis-ucsf/DoubletFinder', upgrade='never')" && \
+    R -e "devtools::install_github('immunogenomics/presto', upgrade='never')" && \
+    R -e "devtools::install_github('carmonalab/UCell', upgrade='never')"
+
+# ============================================================================
+# 第十一步：安装其他有用的包
+# ============================================================================
+RUN echo "Installing utility packages..." && \
+    R -e "install.packages(c(\
+        'reticulate', \
+        'anndata', \
+        'foreach', 'doParallel', 'future', 'future.apply', \
+        'pbapply', 'Rtsne', 'uwot', \
+        'optparse', 'yaml', 'jsonlite', \
+        'R.utils', 'tools' \
+    ), dependencies=TRUE)"
+
+# 安装 Seurat.utils (GitHub)
+RUN echo "Installing Seurat.utils..." && \
+    R -e "devtools::install_github('vertesy/Seurat.utils', upgrade='never')"
+
+# ============================================================================
+# 第十二步：安装 miloR（编译器问题包）
+# ============================================================================
+RUN echo "Installing miloR..." && \
+    R -e "BiocManager::install('miloR', ask=FALSE, update=FALSE)" || \
+    echo "Warning: miloR installation failed, continuing..."
+
+# ============================================================================
+# 第十三步：安装 scDblFinder（Seurat v5 兼容的双联体检测）
+# ============================================================================
+RUN echo "Installing scDblFinder..." && \
+    R -e "BiocManager::install('scDblFinder', ask=FALSE, update=FALSE)"
+
+# ============================================================================
+# 验证关键包的安装
+# ============================================================================
+RUN echo "Verifying installations..." && \
+    R -e "cat('\n=== Core Packages ===\n'); \
+        pkgs <- c('Seurat', 'BiocParallel', 'BiocNeighbors'); \
+        for(p in pkgs) { \
+            if(requireNamespace(p, quietly=TRUE)) { \
+                cat(sprintf('✅ %s %s\n', p, packageVersion(p))); \
+            } else { \
+                cat(sprintf('❌ %s NOT FOUND\n', p)); \
+            } \
+        }" && \
+    R -e "cat('\n=== Cell Communication ===\n'); \
+        pkgs <- c('CellChat', 'liana', 'nichenetr'); \
+        for(p in pkgs) { \
+            if(requireNamespace(p, quietly=TRUE)) { \
+                cat(sprintf('✅ %s\n', p)); \
+            } else { \
+                cat(sprintf('❌ %s NOT FOUND\n', p)); \
+            } \
+        }" && \
+    R -e "cat('\n=== Compiler-Problem Packages ===\n'); \
+        pkgs <- c('UCell', 'fgsea', 'GSVA', 'scater', 'scran', 'DropletUtils'); \
+        for(p in pkgs) { \
+            if(requireNamespace(p, quietly=TRUE)) { \
+                cat(sprintf('✅ %s\n', p)); \
+            } else { \
+                cat(sprintf('⚠️  %s NOT FOUND\n', p)); \
+            } \
+        }" && \
+    R -e "cat('\n=== Additional Tools ===\n'); \
+        pkgs <- c('enrichR', 'DoubletFinder', 'scDblFinder', 'presto', 'destiny', 'harmony'); \
+        for(p in pkgs) { \
+            if(requireNamespace(p, quietly=TRUE)) { \
+                cat(sprintf('✅ %s\n', p)); \
+            } else { \
+                cat(sprintf('⚠️  %s NOT FOUND\n', p)); \
+            } \
+        }"
+
+# ============================================================================
+# 设置工作目录和权限
+# ============================================================================
+WORKDIR /data
+
+# 暴露端口（如果需要运行 RStudio Server）
+EXPOSE 8787
+
+# 默认命令
+CMD ["R", "--no-save"]
+

@@ -1,0 +1,100 @@
+% Pandoc LaTeX template for EHP/JESEE style
+\documentclass[12pt]{article}
+
+% Encoding and engine
+\usepackage{ifxetex,ifluatex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+\else\ifluatex
+  \usepackage{fontspec}
+  % For LuaTeX, xeCJK is not applicable; consider luatexja if needed
+  \setmainfont{Times New Roman}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi\fi
+
+% Geometry and spacing
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\doublespacing
+
+% Pandoc compact list macro
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+
+% Expose title/author for fancyhdr
+\makeatletter
+\providecommand{\thetitle}{\@title}
+\providecommand{\theauthor}{\@author}
+\makeatother
+
+% Header & Footer
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\thetitle}
+\fancyhead[R]{\theauthor}
+\fancyfoot[C]{\thepage}
+
+% Figures & Tables
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+% Allow user header includes from YAML in preamble
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+% Pandoc variables
+$if(title)$
+\title{$title$}
+$endif$
+$if(author)$
+\author{$for(author)$$author$$sep$ \\ $endfor$}
+$endif$
+$if(date)$
+\date{$date$}
+$else$
+\date{\today}
+$endif$
+
+% CSL references
+$if(csl-refs)$
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newenvironment{cslreferences}{}{}
+$endif$
+
+\begin{document}
+
+% Title page
+\maketitle
+
+$if(abstract)$
+\begin{abstract}
+$abstract$
+\end{abstract}
+$endif$
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$body$
+
+$for(include-after)$
+$include-after$
+$endfor$
+
+\end{document}
+

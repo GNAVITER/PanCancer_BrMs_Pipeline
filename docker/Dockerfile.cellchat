@@ -1,0 +1,43 @@
+# CellChat Docker 环境
+# 基于 Bioconductor 官方镜像
+
+FROM bioconductor/bioconductor_docker:RELEASE_3_18
+
+LABEL maintainer="PanCancer BrMs Pipeline"
+LABEL description="CellChat analysis environment with full dependencies"
+
+# 设置工作目录
+WORKDIR /analysis
+
+# 安装系统依赖
+RUN apt-get update && apt-get install -y \
+    libxml2-dev \
+    libcurl4-openssl-dev \
+    libssl-dev \
+    libgit2-dev \
+    libhdf5-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# 安装 Bioconductor 包
+RUN R -e "BiocManager::install(c('BiocParallel', 'BiocNeighbors', 'BiocGenerics', 'Biobase', 'ComplexHeatmap'), ask = FALSE, update = FALSE)"
+
+# 安装 CRAN 依赖
+RUN R -e "install.packages(c(\
+    'Seurat', 'SeuratObject', \
+    'ggplot2', 'dplyr', 'tidyr', \
+    'NMF', 'circlize', 'igraph', 'ggalluvial', \
+    'cowplot', 'patchwork', 'ggrepel', 'RColorBrewer', \
+    'Rtsne', 'reshape2', 'stringr', 'svglite', \
+    'foreach', 'doParallel', 'future', 'future.apply', \
+    'pbapply', 'Matrix', 'reticulate', 'expm' \
+))"
+
+# 安装 CellChat
+RUN R -e "devtools::install_github('jinworks/CellChat', upgrade = 'never')"
+
+# 验证安装
+RUN R -e "library(CellChat); library(Seurat); cat('✅ Environment ready!\n')"
+
+# 设置默认命令
+CMD ["R"]
+

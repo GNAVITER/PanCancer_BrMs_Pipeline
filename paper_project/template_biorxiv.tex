@@ -1,0 +1,134 @@
+% Pandoc template approximating bioRxiv preprint style
+\documentclass[11pt]{article}
+
+\usepackage{ifxetex,ifluatex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{xeCJK}
+  \setmainfont{Times New Roman}
+  \setCJKmainfont{Songti SC}
+  \XeTeXlinebreaklocale "zh"
+  \XeTeXlinebreakskip = 0pt plus 0.5pt
+\else\ifluatex
+  \usepackage{fontspec}
+  \usepackage{luatexja-fontspec}
+  \setmainfont{Times New Roman}
+  \setCJKmainfont{Songti SC}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi\fi
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{authblk}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{caption}
+\captionsetup[figure]{labelformat=empty,labelsep=none}
+\captionsetup[table]{labelformat=empty,labelsep=none}
+% Force figures to appear exactly where they are in the source
+\let\origfigure\figure
+\let\endorigfigure\endfigure
+\renewenvironment{figure}[1][]{\origfigure[H]}{\endorigfigure}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{2em}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xparse}
+\usepackage{indentfirst}
+\usepackage{etoolbox}
+
+\providecommand{\real}[1]{#1}
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}%
+  \hyperref[cite.#1]{#2}\endgroup}
+\makeatletter
+\let\@cite@ofmt\@firstofone
+\def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.6em}
+\linespread{1.15}
+\newcounter{none}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\titleformat{\section}{\bfseries\large}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\itshape}{\thesubsubsection}{0.5em}{}
+
+\renewcommand\Authfont{\normalsize}
+\renewcommand\Affilfont{\small\itshape}
+\date{}
+
+$if(csl-refs)$
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\cslentryspacingunit}
+\setlength{\cslentryspacingunit}{\parskip}
+\newenvironment{CSLReferences}[2]{%
+  \begin{list}{}{%
+    \setlength{\leftmargin}{#1\cslhangindent}%
+    \setlength{\itemindent}{-\leftmargin}%
+    \setlength{\itemsep}{#2\cslentryspacingunit}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\listparindent}{0pt}%
+    \setlength{\labelsep}{0pt}%
+    \setlength{\labelwidth}{0pt}%
+  }%
+}{\end{list}}
+\newcommand{\CSLBlock}[1]{#1\par}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\cslhangindent}{#1}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\dimexpr\linewidth-\cslhangindent}{#1}}
+\newcommand{\CSLIndent}[1]{\hspace*{#1}}
+$endif$
+
+$if(title)$
+\title{$title$}
+$endif$
+
+$if(author)$
+\author{$for(author)$$author.name$$if(author.affiliation)$\\$author.affiliation$$endif$$sep$ \\[0.3cm] $endfor$}
+$endif$
+
+\begin{document}
+
+\maketitle
+
+$if(abstract)$
+\section*{Abstract}
+$abstract$
+$endif$
+
+$if(keywords)$
+\textbf{Keywords:} $for(keywords)$$keywords$$sep$, $endfor$
+$endif$
+
+$body$
+
+$for(include-after)$
+$include-after$
+$endfor$
+
+\end{document}
